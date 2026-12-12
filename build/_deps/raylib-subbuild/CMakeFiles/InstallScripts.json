@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/dragon-quest-engine/build/_deps/raylib-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
