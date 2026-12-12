@@ -33,6 +33,11 @@ public:
                             const ProjectDefinition &project, Player &player,
                             QuestSystem &quests);
 
+  const std::unordered_map<std::string, bool> &GetAllSwitches() const;
+  const std::unordered_set<std::string> &GetTriggeredEvents() const;
+  void RestoreState(const std::unordered_map<std::string, bool> &savedSwitches,
+                    const std::unordered_set<std::string> &savedTriggered);
+
 private:
   std::unordered_map<std::string, bool> switches;
   std::unordered_set<std::string> triggeredOnce;

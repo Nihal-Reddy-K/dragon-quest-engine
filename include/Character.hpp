@@ -11,6 +11,7 @@ public:
 
   const std::string &GetName() const;
   const Stats &GetStats() const;
+  void SetStats(const Stats &newStats);
 
   int TakeDamage(int damage);
   void Heal(int amount);

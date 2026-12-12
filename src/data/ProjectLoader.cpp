@@ -1,5 +1,6 @@
 #include "data/ProjectLoader.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -67,6 +68,59 @@ json RectToJson(const SpriteRect &r) {
   return {{"x", r.x}, {"y", r.y}, {"width", r.width}, {"height", r.height}};
 }
 
+AnimationSpec ParseAnim(const json &j, AnimationSpec fallback = {}) {
+  if (!j.is_object()) {
+    return fallback;
+  }
+  return {j.value("frameCount", fallback.frameCount),
+          j.value("frameDuration", fallback.frameDuration),
+          j.value("directional", fallback.directional),
+          j.value("strideX", fallback.strideX),
+          j.value("strideY", fallback.strideY)};
+}
+
+json AnimToJson(const AnimationSpec &a) {
+  return {{"frameCount", a.frameCount},
+          {"frameDuration", a.frameDuration},
+          {"directional", a.directional},
+          {"strideX", a.strideX},
+          {"strideY", a.strideY}};
+}
+
+Stats ParseStats(const json &j, Stats fallback = {}) {
+  int hp = j.value("health", fallback.health);
+  int mp = j.value("mana", fallback.mana);
+  return {j.value("maxHealth", hp),
+          hp,
+          j.value("attack", fallback.attack),
+          j.value("defense", fallback.defense),
+          j.value("maxMana", mp),
+          mp,
+          j.value("magicAttack", fallback.magicAttack),
+          j.value("magicDefense", fallback.magicDefense),
+          j.value("speed", fallback.speed),
+          j.value("critChance", fallback.critChance),
+          j.value("critMultiplier", fallback.critMultiplier),
+          j.value("accuracy", fallback.accuracy),
+          j.value("evasion", fallback.evasion)};
+}
+
+json StatsToJson(const Stats &s) {
+  return {{"maxHealth", s.maxHealth},
+          {"health", s.health},
+          {"attack", s.attack},
+          {"defense", s.defense},
+          {"maxMana", s.maxMana},
+          {"mana", s.mana},
+          {"magicAttack", s.magicAttack},
+          {"magicDefense", s.magicDefense},
+          {"speed", s.speed},
+          {"critChance", s.critChance},
+          {"critMultiplier", s.critMultiplier},
+          {"accuracy", s.accuracy},
+          {"evasion", s.evasion}};
+}
+
 ColorRGBA ParseColor(const json &j, ColorRGBA fallback = {120, 120, 120, 255}) {
   if (!j.is_object()) {
     return fallback;
@@ -95,6 +149,9 @@ TileDefinition ParseTile(const json &j) {
   if (j.contains("fallbackColor")) {
     t.fallbackColor = ParseColor(j["fallbackColor"]);
   }
+  if (j.contains("animation")) {
+    t.animation = ParseAnim(j["animation"]);
+  }
   if (j.contains("properties") && j["properties"].is_object()) {
     for (auto it = j["properties"].begin(); it != j["properties"].end(); ++it) {
       if (it.value().is_string()) {
@@ -112,38 +169,162 @@ json TileToJson(const TileDefinition &t) {
             {"walkable", t.walkable},
             {"spritePath", t.spritePath},
             {"sourceRect", RectToJson(t.sourceRect)},
-            {"fallbackColor", ColorToJson(t.fallbackColor)}};
+            {"fallbackColor", ColorToJson(t.fallbackColor)},
+            {"animation", AnimToJson(t.animation)}};
   if (!t.properties.empty()) {
     j["properties"] = t.properties;
   }
   return j;
 }
 
+SkillDefinition ParseSkill(const json &j) {
+  SkillDefinition s;
+  s.id = j.value("id", "");
+  s.name = j.value("name", s.id);
+  s.description = j.value("description", "");
+  s.type = j.value("type", "physical");
+  s.element = j.value("element", s.type == "magical" ? "fire" : "physical");
+  s.manaCost = j.value("manaCost", 5);
+  s.power = j.value("power", 20);
+  s.target = j.value("target", "single");
+  s.statusType = j.value("statusType", "");
+  s.statusChance = j.value("statusChance", 0);
+  s.statusDuration = j.value("statusDuration", 2);
+  s.statusMagnitude = j.value("statusMagnitude", 4);
+  s.cooldown = j.value("cooldown", 0);
+  return s;
+}
+
+json SkillToJson(const SkillDefinition &s) {
+  return {{"id", s.id},
+          {"name", s.name},
+          {"description", s.description},
+          {"type", s.type},
+          {"element", s.element},
+          {"manaCost", s.manaCost},
+          {"power", s.power},
+          {"target", s.target},
+          {"statusType", s.statusType},
+          {"statusChance", s.statusChance},
+          {"statusDuration", s.statusDuration},
+          {"statusMagnitude", s.statusMagnitude},
+          {"cooldown", s.cooldown}};
+}
+
+BattleAnimSet ParseBattleAnimSet(const json &j, AnimationSpec idleFallback) {
+  BattleAnimSet b;
+  b.idle = idleFallback;
+  if (!j.is_object()) {
+    return b;
+  }
+  if (j.contains("idle")) {
+    b.idle = ParseAnim(j["idle"], idleFallback);
+  }
+  b.sheetCols = std::max(1, j.value("sheetCols", 5));
+  b.flipFacing = j.value("flipFacing", true);
+  b.attackRow = j.value("attackRow", 1);
+  b.attackCol = j.value("attackCol", 0);
+  b.attackFrames = j.value("attackFrames", 5);
+  b.castRow = j.value("castRow", 2);
+  b.castCol = j.value("castCol", 0);
+  b.castFrames = j.value("castFrames", 5);
+  b.hurtRow = j.value("hurtRow", 3);
+  b.hurtCol = j.value("hurtCol", 0);
+  b.hurtFrames = j.value("hurtFrames", 3);
+  b.guardRow = j.value("guardRow", 2);
+  b.guardCol = j.value("guardCol", 0);
+  b.guardFrames = j.value("guardFrames", 3);
+  b.defeatRow = j.value("defeatRow", 3);
+  b.defeatCol = j.value("defeatCol", 0);
+  b.defeatFrames = j.value("defeatFrames", 2);
+  return b;
+}
+
+json BattleAnimSetToJson(const BattleAnimSet &b) {
+  return {{"idle", AnimToJson(b.idle)},
+          {"sheetCols", b.sheetCols},
+          {"flipFacing", b.flipFacing},
+          {"attackRow", b.attackRow},
+          {"attackCol", b.attackCol},
+          {"attackFrames", b.attackFrames},
+          {"castRow", b.castRow},
+          {"castCol", b.castCol},
+          {"castFrames", b.castFrames},
+          {"hurtRow", b.hurtRow},
+          {"hurtCol", b.hurtCol},
+          {"hurtFrames", b.hurtFrames},
+          {"guardRow", b.guardRow},
+          {"guardCol", b.guardCol},
+          {"guardFrames", b.guardFrames},
+          {"defeatRow", b.defeatRow},
+          {"defeatCol", b.defeatCol},
+          {"defeatFrames", b.defeatFrames}};
+}
+
 EnemyTemplate ParseEnemy(const json &j) {
   EnemyTemplate e;
   e.id = j.value("id", "");
   e.name = j.value("name", e.id);
-  int hp = j.value("health", 40);
-  e.stats = {j.value("maxHealth", hp), hp, j.value("attack", 10),
-             j.value("defense", 2)};
+  e.stats = ParseStats(j, {40, 40, 10, 2, 20, 20, 8, 4, 9, 8, 150, 92, 5});
   e.experienceReward = j.value("experienceReward", 50);
-  e.spritePath = j.value("spritePath", "assets/characters/micro_roguelike_packed.png");
-  if (j.contains("sourceRect")) {
-    e.sourceRect = ParseRect(j["sourceRect"], {64, 8, 8, 8});
+  e.aiProfile = j.value("aiProfile", "aggressive");
+  if (j.contains("skills") && j["skills"].is_array()) {
+    for (const auto &sk : j["skills"]) {
+      if (sk.is_string()) {
+        e.skills.push_back(sk.get<std::string>());
+      }
+    }
   }
+  e.bossPhaseThreshold = j.value("bossPhaseThreshold", 50);
+  e.bossPhaseSkillId = j.value("bossPhaseSkillId", "");
+  if (j.contains("elementalModifiers") && j["elementalModifiers"].is_object()) {
+    for (auto it = j["elementalModifiers"].begin();
+         it != j["elementalModifiers"].end(); ++it) {
+      if (it.value().is_number_integer()) {
+        e.elementalModifiers[it.key()] = it.value().get<int>();
+      }
+    }
+  }
+  e.spritePath =
+      j.value("spritePath", "assets/enemies/walk_skeleton.png");
+  if (j.contains("sourceRect")) {
+    e.sourceRect = ParseRect(j["sourceRect"], {0, 0, 16, 16});
+  }
+  if (j.contains("walkAnim")) {
+    e.walkAnim = ParseAnim(j["walkAnim"], {4, 0.2f, true, 16, 16});
+  }
+  e.battleSpritePath = j.value("battleSpritePath", "");
+  if (j.contains("battleRect")) {
+    e.battleRect = ParseRect(j["battleRect"], {0, 0, 141, 107});
+  }
+  if (j.contains("battleAnim")) {
+    e.battleAnim = ParseAnim(j["battleAnim"], {5, 0.18f, false, 141, 0});
+  }
+  e.battleAnimSet = ParseBattleAnimSet(j.value("battleAnimSet", json::object()),
+                                       e.battleAnim);
+  e.battleScale = j.value("battleScale", 1.0f);
   return e;
 }
 
 json EnemyToJson(const EnemyTemplate &e) {
-  return {{"id", e.id},
-          {"name", e.name},
-          {"maxHealth", e.stats.maxHealth},
-          {"health", e.stats.health},
-          {"attack", e.stats.attack},
-          {"defense", e.stats.defense},
-          {"experienceReward", e.experienceReward},
-          {"spritePath", e.spritePath},
-          {"sourceRect", RectToJson(e.sourceRect)}};
+  json j = StatsToJson(e.stats);
+  j["id"] = e.id;
+  j["name"] = e.name;
+  j["experienceReward"] = e.experienceReward;
+  j["aiProfile"] = e.aiProfile;
+  j["skills"] = e.skills;
+  j["bossPhaseThreshold"] = e.bossPhaseThreshold;
+  j["bossPhaseSkillId"] = e.bossPhaseSkillId;
+  j["elementalModifiers"] = e.elementalModifiers;
+  j["spritePath"] = e.spritePath;
+  j["sourceRect"] = RectToJson(e.sourceRect);
+  j["walkAnim"] = AnimToJson(e.walkAnim);
+  j["battleSpritePath"] = e.battleSpritePath;
+  j["battleRect"] = RectToJson(e.battleRect);
+  j["battleAnim"] = AnimToJson(e.battleAnim);
+  j["battleAnimSet"] = BattleAnimSetToJson(e.battleAnimSet);
+  j["battleScale"] = e.battleScale;
+  return j;
 }
 
 ItemDefinition ParseItem(const json &j) {
@@ -152,10 +333,18 @@ ItemDefinition ParseItem(const json &j) {
   item.name = j.value("name", item.id);
   item.description = j.value("description", "");
   item.type = j.value("type", "consumable");
+  item.rarity = j.value("rarity", "common");
   item.healAmount = j.value("healAmount", 0);
+  item.manaRestore = j.value("manaRestore", 0);
   item.attackBonus = j.value("attackBonus", 0);
   item.defenseBonus = j.value("defenseBonus", 0);
-  item.spritePath = j.value("spritePath", "assets/characters/micro_roguelike_packed.png");
+  item.magicAttackBonus = j.value("magicAttackBonus", 0);
+  item.speedBonus = j.value("speedBonus", 0);
+  item.maxStack = j.value("maxStack", 99);
+  item.usableInBattle = j.value("usableInBattle", true);
+  item.usableOutsideBattle = j.value("usableOutsideBattle", true);
+  item.spritePath =
+      j.value("spritePath", "assets/characters/micro_roguelike_packed.png");
   if (j.contains("sourceRect")) {
     item.sourceRect = ParseRect(j["sourceRect"], {56, 64, 8, 8});
   }
@@ -167,9 +356,16 @@ json ItemToJson(const ItemDefinition &item) {
           {"name", item.name},
           {"description", item.description},
           {"type", item.type},
+          {"rarity", item.rarity},
           {"healAmount", item.healAmount},
+          {"manaRestore", item.manaRestore},
           {"attackBonus", item.attackBonus},
           {"defenseBonus", item.defenseBonus},
+          {"magicAttackBonus", item.magicAttackBonus},
+          {"speedBonus", item.speedBonus},
+          {"maxStack", item.maxStack},
+          {"usableInBattle", item.usableInBattle},
+          {"usableOutsideBattle", item.usableOutsideBattle},
           {"spritePath", item.spritePath},
           {"sourceRect", RectToJson(item.sourceRect)}};
 }
@@ -179,7 +375,18 @@ DialogueDefinition ParseDialogue(const json &j) {
   d.id = j.value("id", "");
   if (j.contains("lines") && j["lines"].is_array()) {
     for (const auto &line : j["lines"]) {
-      d.lines.push_back({line.value("speaker", ""), line.value("text", "")});
+      d.lines.push_back({line.value("speaker", ""), line.value("text", ""),
+                         line.value("portraitPath", "")});
+    }
+  }
+  if (j.contains("choices") && j["choices"].is_array()) {
+    for (const auto &ch : j["choices"]) {
+      d.choices.push_back({ch.value("text", ""),
+                           ch.value("nextDialogueId", ""),
+                           ch.value("setSwitch", ""),
+                           ch.value("switchValue", true),
+                           ch.value("startQuestId", ""),
+                           ch.value("requiredSwitch", "")});
     }
   }
   return d;
@@ -188,9 +395,20 @@ DialogueDefinition ParseDialogue(const json &j) {
 json DialogueToJson(const DialogueDefinition &d) {
   json lines = json::array();
   for (const auto &l : d.lines) {
-    lines.push_back({{"speaker", l.speaker}, {"text", l.text}});
+    lines.push_back({{"speaker", l.speaker},
+                     {"text", l.text},
+                     {"portraitPath", l.portraitPath}});
   }
-  return {{"id", d.id}, {"lines", lines}};
+  json choices = json::array();
+  for (const auto &c : d.choices) {
+    choices.push_back({{"text", c.text},
+                       {"nextDialogueId", c.nextDialogueId},
+                       {"setSwitch", c.setSwitch},
+                       {"switchValue", c.switchValue},
+                       {"startQuestId", c.startQuestId},
+                       {"requiredSwitch", c.requiredSwitch}});
+  }
+  return {{"id", d.id}, {"lines", lines}, {"choices", choices}};
 }
 
 QuestDefinition ParseQuest(const json &j) {
@@ -198,6 +416,8 @@ QuestDefinition ParseQuest(const json &j) {
   q.id = j.value("id", "");
   q.name = j.value("name", q.id);
   q.description = j.value("description", "");
+  q.category = j.value("category", "main");
+  q.prerequisiteQuestId = j.value("prerequisiteQuestId", "");
   q.rewardXp = j.value("rewardXp", 0);
   q.rewardItemId = j.value("rewardItemId", "");
   q.rewardItemQty = j.value("rewardItemQty", 1);
@@ -223,6 +443,8 @@ json QuestToJson(const QuestDefinition &q) {
   return {{"id", q.id},
           {"name", q.name},
           {"description", q.description},
+          {"category", q.category},
+          {"prerequisiteQuestId", q.prerequisiteQuestId},
           {"objectives", objs},
           {"rewardXp", q.rewardXp},
           {"rewardItemId", q.rewardItemId},
@@ -237,12 +459,14 @@ EventAction ParseAction(const json &j) {
   a.x = j.value("x", 0);
   a.y = j.value("y", 0);
   a.value = j.value("value", true);
+  a.elseTarget = j.value("elseTarget", "");
   return a;
 }
 
 json ActionToJson(const EventAction &a) {
-  return {{"type", a.type},   {"target", a.target}, {"amount", a.amount},
-          {"x", a.x},         {"y", a.y},           {"value", a.value}};
+  return {{"type", a.type},     {"target", a.target}, {"amount", a.amount},
+          {"x", a.x},           {"y", a.y},           {"value", a.value},
+          {"elseTarget", a.elseTarget}};
 }
 
 EventDefinition ParseEvent(const json &j) {
@@ -287,10 +511,15 @@ MapEntityPlacement ParseEntity(const json &j) {
   e.definitionId = j.value("definitionId", "");
   e.x = j.value("x", 0);
   e.y = j.value("y", 0);
-  e.spritePath = j.value("spritePath", "assets/characters/micro_roguelike_packed.png");
+  e.spritePath =
+      j.value("spritePath", "assets/characters/micro_roguelike_packed.png");
   if (j.contains("sourceRect")) {
-    e.sourceRect = ParseRect(j["sourceRect"], {64, 0, 8, 8});
+    e.sourceRect = ParseRect(j["sourceRect"], {0, 0, 16, 16});
   }
+  if (j.contains("anim")) {
+    e.anim = ParseAnim(j["anim"]);
+  }
+  e.portraitPath = j.value("portraitPath", "");
   e.health = j.value("health", 40);
   e.attack = j.value("attack", 10);
   e.defense = j.value("defense", 2);
@@ -301,6 +530,14 @@ MapEntityPlacement ParseEntity(const json &j) {
   e.itemId = j.value("itemId", "");
   e.itemQty = j.value("itemQty", 1);
   e.requiredSwitch = j.value("requiredSwitch", "");
+  e.requiredQuestId = j.value("requiredQuestId", "");
+  if (j.contains("encounterEnemies") && j["encounterEnemies"].is_array()) {
+    for (const auto &en : j["encounterEnemies"]) {
+      if (en.is_string()) {
+        e.encounterEnemies.push_back(en.get<std::string>());
+      }
+    }
+  }
   return e;
 }
 
@@ -313,6 +550,8 @@ json EntityToJson(const MapEntityPlacement &e) {
           {"y", e.y},
           {"spritePath", e.spritePath},
           {"sourceRect", RectToJson(e.sourceRect)},
+          {"anim", AnimToJson(e.anim)},
+          {"portraitPath", e.portraitPath},
           {"health", e.health},
           {"attack", e.attack},
           {"defense", e.defense},
@@ -322,7 +561,26 @@ json EntityToJson(const MapEntityPlacement &e) {
           {"eventId", e.eventId},
           {"itemId", e.itemId},
           {"itemQty", e.itemQty},
-          {"requiredSwitch", e.requiredSwitch}};
+          {"requiredSwitch", e.requiredSwitch},
+          {"requiredQuestId", e.requiredQuestId},
+          {"encounterEnemies", e.encounterEnemies}};
+}
+
+std::vector<std::vector<std::string>> ParseTileGrid(const json &arr) {
+  std::vector<std::vector<std::string>> grid;
+  if (!arr.is_array()) {
+    return grid;
+  }
+  for (const auto &row : arr) {
+    if (row.is_array()) {
+      std::vector<std::string> rowIds;
+      for (const auto &cell : row) {
+        rowIds.push_back(cell.is_string() ? cell.get<std::string>() : "");
+      }
+      grid.push_back(std::move(rowIds));
+    }
+  }
+  return grid;
 }
 
 MapDefinition ParseMap(const json &j) {
@@ -332,20 +590,44 @@ MapDefinition ParseMap(const json &j) {
   m.width = j.value("width", 20);
   m.height = j.value("height", 15);
   m.tileSize = j.value("tileSize", 32);
+  m.musicPath = j.value("musicPath", "");
+  m.battleBackgroundPath = j.value("battleBackgroundPath", "");
   m.spawnX = j.value("spawnX", 2);
   m.spawnY = j.value("spawnY", 2);
 
-  if (j.contains("tiles") && j["tiles"].is_array()) {
-    for (const auto &row : j["tiles"]) {
-      if (row.is_array()) {
-        std::vector<std::string> rowIds;
-        for (const auto &cell : row) {
-          rowIds.push_back(cell.is_string() ? cell.get<std::string>() : "");
-        }
-        m.tiles.push_back(std::move(rowIds));
-      }
-    }
+  if (j.contains("tiles")) {
+    m.tiles = ParseTileGrid(j["tiles"]);
   }
+
+  if (j.contains("layers") && j["layers"].is_array() && !j["layers"].empty()) {
+    for (const auto &lj : j["layers"]) {
+      MapLayer layer;
+      layer.name = lj.value("name", "Layer");
+      layer.visible = lj.value("visible", true);
+      layer.locked = lj.value("locked", false);
+      layer.overhead = lj.value("overhead", false);
+      layer.tiles = ParseTileGrid(lj["tiles"]);
+      m.layers.push_back(std::move(layer));
+    }
+    if (m.tiles.empty() && !m.layers[0].tiles.empty()) {
+      m.tiles = m.layers[0].tiles;
+    }
+  } else if (!m.tiles.empty()) {
+    // Auto-create multi-layer structure from legacy single-grid map
+    MapLayer ground{"Ground", true, false, false, m.tiles};
+    MapLayer deco{"Decoration", true, false, false,
+                  std::vector<std::vector<std::string>>(
+                      m.height, std::vector<std::string>(m.width, ""))};
+    MapLayer objects{"Objects", true, false, false,
+                     std::vector<std::vector<std::string>>(
+                         m.height, std::vector<std::string>(m.width, ""))};
+    MapLayer overhead{"Overhead", true, false, true,
+                      std::vector<std::vector<std::string>>(
+                          m.height, std::vector<std::string>(m.width, ""))};
+    m.layers = {std::move(ground), std::move(deco), std::move(objects),
+                std::move(overhead)};
+  }
+
   if (j.contains("entities") && j["entities"].is_array()) {
     for (const auto &ent : j["entities"]) {
       m.entities.push_back(ParseEntity(ent));
@@ -368,9 +650,26 @@ json MapToJson(const MapDefinition &m) {
   for (const auto &ev : m.events) {
     events.push_back(EventToJson(ev));
   }
-  return {{"id", m.id},         {"name", m.name},       {"width", m.width},
-          {"height", m.height}, {"tileSize", m.tileSize}, {"spawnX", m.spawnX},
-          {"spawnY", m.spawnY}, {"tiles", m.tiles},     {"entities", entities},
+  json layers = json::array();
+  for (const auto &l : m.layers) {
+    layers.push_back({{"name", l.name},
+                      {"visible", l.visible},
+                      {"locked", l.locked},
+                      {"overhead", l.overhead},
+                      {"tiles", l.tiles}});
+  }
+  return {{"id", m.id},
+          {"name", m.name},
+          {"width", m.width},
+          {"height", m.height},
+          {"tileSize", m.tileSize},
+          {"musicPath", m.musicPath},
+          {"battleBackgroundPath", m.battleBackgroundPath},
+          {"spawnX", m.spawnX},
+          {"spawnY", m.spawnY},
+          {"tiles", !m.layers.empty() ? m.layers[0].tiles : m.tiles},
+          {"layers", layers},
+          {"entities", entities},
           {"events", events}};
 }
 
@@ -421,19 +720,24 @@ void LoadArrayOrObjectFile(const fs::path &path, const char *wrapperKey,
 
 std::vector<TileDefinition> ProjectLoader::CreateDefaultTiles() {
   const std::string sheet = "assets/tilesets/roguelikeSheet_transparent.png";
+  const std::string dungeonSheet =
+      "assets/tilesets/roguelikeDungeon_transparent.png";
   return {
-      {"grass", "Grass", "grass", true, sheet, {85, 0, 16, 16}, {104, 166, 84, 255}, {}},
-      {"flower_grass", "Flowers", "grass", true, sheet, {0, 102, 16, 16}, {123, 173, 44, 255}, {}},
-      {"dirt", "Dirt Path", "dirt", true, sheet, {102, 0, 16, 16}, {180, 131, 85, 255}, {}},
-      {"stone", "Stone Floor", "stone", true, sheet, {119, 0, 16, 16}, {168, 182, 183, 255}, {}},
-      {"sand", "Sand", "sand", true, sheet, {136, 0, 16, 16}, {230, 218, 191, 255}, {}},
-      {"shallow_water", "Shallow Water", "water", true, sheet, {68, 34, 16, 16}, {142, 212, 219, 255}, {{"speed", "slow"}}},
-      {"water", "Deep Water", "water", false, sheet, {51, 17, 16, 16}, {99, 197, 207, 255}, {}},
-      {"bridge", "Wood Bridge", "bridge", true, sheet, {170, 0, 16, 16}, {180, 92, 36, 255}, {}},
-      {"tree", "Forest Tree", "tree", false, sheet, {221, 170, 16, 16}, {45, 115, 50, 255}, {}},
-      {"wall", "Stone Wall", "wall", false, sheet, {357, 204, 16, 16}, {120, 120, 120, 255}, {}},
-      {"dungeon_floor", "Dungeon Floor", "dungeon", true, sheet, {204, 0, 16, 16}, {64, 64, 64, 255}, {}},
-      {"house_wall", "House Wall", "building", false, sheet, {238, 0, 16, 16}, {163, 84, 34, 255}, {}},
+      {"grass", "Grass", "grass", true, sheet, {85, 0, 16, 16}, {104, 166, 84, 255}, {}, {}},
+      {"flower_grass", "Flowers", "grass", true, sheet, {476, 153, 16, 16}, {123, 173, 44, 255}, {}, {}},
+      {"dirt", "Dirt Path", "dirt", true, sheet, {102, 0, 16, 16}, {180, 131, 85, 255}, {}, {}},
+      {"stone", "Stone Plaza", "stone", true, sheet, {153, 0, 16, 16}, {168, 182, 183, 255}, {}, {}},
+      {"sand", "Sand", "sand", true, sheet, {136, 0, 16, 16}, {230, 218, 191, 255}, {}, {}},
+      {"shallow_water", "Shallow Water", "water", true, sheet, {0, 0, 16, 16}, {142, 212, 219, 255}, {2, 0.55f, false, 17, 0}, {{"speed", "slow"}}},
+      {"water", "Deep Water", "water", false, sheet, {51, 17, 16, 16}, {99, 197, 207, 255}, {}, {}},
+      {"bridge", "Wood Bridge", "bridge", true, sheet, {136, 34, 16, 16}, {180, 92, 36, 255}, {}, {}},
+      {"tree", "Forest Tree", "tree", false, sheet, {221, 187, 16, 16}, {45, 115, 50, 255}, {}, {}},
+      {"wall", "Stone Wall", "wall", false, dungeonSheet, {170, 0, 16, 16}, {120, 120, 120, 255}, {}, {}},
+      {"dungeon_floor", "Dungeon Floor", "dungeon", true, dungeonSheet, {272, 204, 16, 16}, {64, 64, 64, 255}, {}, {}},
+      {"house_wall", "House Wall", "building", false, sheet, {578, 255, 16, 16}, {163, 84, 34, 255}, {}, {}},
+      {"house_roof", "House Roof", "building", false, sheet, {595, 408, 16, 16}, {185, 125, 72, 255}, {}, {}},
+      {"wood_floor", "Wood Floor", "indoor", true, sheet, {85, 34, 16, 16}, {160, 110, 68, 255}, {}, {}},
+      {"banner", "Wall Banner", "decor", true, sheet, {425, 0, 16, 16}, {180, 60, 50, 255}, {}, {}},
   };
 }
 
@@ -455,6 +759,16 @@ ProjectDefinition ProjectLoader::LoadProject(const std::string &projectDir,
   project.version = projJson.value("version", "1.0");
   project.startMapId = projJson.value("startMapId", "");
 
+  if (projJson.contains("initialSwitches") &&
+      projJson["initialSwitches"].is_object()) {
+    for (auto it = projJson["initialSwitches"].begin();
+         it != projJson["initialSwitches"].end(); ++it) {
+      if (it.value().is_boolean()) {
+        project.initialSwitches[it.key()] = it.value().get<bool>();
+      }
+    }
+  }
+
   // Load Hero
   const std::string heroFile =
       projJson.value("heroFile", "characters/hero.json");
@@ -463,13 +777,38 @@ ProjectDefinition ProjectLoader::LoadProject(const std::string &projectDir,
     if (ReadJsonFile(root / heroFile, hj, err)) {
       project.hero.id = hj.value("id", "hero");
       project.hero.name = hj.value("name", "Hero");
-      int hp = hj.value("health", 100);
-      project.hero.stats = {hj.value("maxHealth", hp), hp,
-                            hj.value("attack", 15), hj.value("defense", 8)};
+      project.hero.stats = ParseStats(hj, project.hero.stats);
       project.hero.spritePath =
-          hj.value("spritePath", "assets/characters/micro_roguelike_packed.png");
+          hj.value("spritePath", "assets/characters/walk_hero.png");
       if (hj.contains("sourceRect")) {
-        project.hero.sourceRect = ParseRect(hj["sourceRect"], {32, 0, 8, 8});
+        project.hero.sourceRect = ParseRect(hj["sourceRect"], {0, 0, 16, 16});
+      }
+      if (hj.contains("walkAnim")) {
+        project.hero.walkAnim =
+            ParseAnim(hj["walkAnim"], {4, 0.16f, true, 16, 16});
+      }
+      project.hero.portraitPath =
+          hj.value("portraitPath", "assets/characters/portrait_hero.png");
+      project.hero.battleSpritePath =
+          hj.value("battleSpritePath", "assets/characters/hero_battle_sheet.png");
+      if (hj.contains("battleRect")) {
+        project.hero.battleRect = ParseRect(hj["battleRect"], {0, 0, 240, 104});
+      }
+      if (hj.contains("battleAnim")) {
+        project.hero.battleAnim =
+            ParseAnim(hj["battleAnim"], {5, 0.18f, false, 240, 0});
+      }
+      if (hj.contains("battleAnimSet")) {
+        project.hero.battleAnimSet =
+            ParseBattleAnimSet(hj["battleAnimSet"], project.hero.battleAnim);
+      }
+      if (hj.contains("skillIds") && hj["skillIds"].is_array()) {
+        project.hero.skillIds.clear();
+        for (const auto &sk : hj["skillIds"]) {
+          if (sk.is_string()) {
+            project.hero.skillIds.push_back(sk.get<std::string>());
+          }
+        }
       }
     } else {
       result.AddError(err);
@@ -495,6 +834,21 @@ ProjectDefinition ProjectLoader::LoadProject(const std::string &projectDir,
         project.tileOrder.push_back(t.id);
       }
       project.tiles[t.id] = std::move(t);
+    });
+  }
+
+  // Load Skills (optional file)
+  for (const auto &rel : ExtractFileList(projJson, "skillFiles")) {
+    LoadArrayOrObjectFile(root / rel, "skills", result, [&](const json &elem) {
+      SkillDefinition s = ParseSkill(elem);
+      if (s.id.empty()) {
+        result.AddError("Skill definition missing 'id' in " + rel);
+        return;
+      }
+      if (project.skills.find(s.id) == project.skills.end()) {
+        project.skillOrder.push_back(s.id);
+      }
+      project.skills[s.id] = std::move(s);
     });
   }
 
@@ -609,24 +963,44 @@ ValidationResult ProjectLoader::ValidateProject(const ProjectDefinition &project
       res.AddError("Map '" + m.id + "' has invalid dimensions or tileSize.");
       continue;
     }
-    if (static_cast<int>(m.tiles.size()) != m.height) {
+    const auto &baseTiles = !m.layers.empty() ? m.layers[0].tiles : m.tiles;
+    if (static_cast<int>(baseTiles.size()) != m.height) {
       res.AddError("Map '" + m.id + "' row count (" +
-                   std::to_string(m.tiles.size()) + ") != height (" +
+                   std::to_string(baseTiles.size()) + ") != height (" +
                    std::to_string(m.height) + ").");
       continue;
     }
     for (int y = 0; y < m.height; y++) {
-      if (static_cast<int>(m.tiles[y].size()) != m.width) {
+      if (static_cast<int>(baseTiles[y].size()) != m.width) {
         res.AddError("Map '" + m.id + "' row " + std::to_string(y) +
                      " width != " + std::to_string(m.width) + ".");
         break;
       }
       for (int x = 0; x < m.width; x++) {
-        const auto &tileId = m.tiles[y][x];
+        const auto &tileId = baseTiles[y][x];
         if (project.tiles.find(tileId) == project.tiles.end()) {
           res.AddError("Map '" + m.id + "' references unknown tile '" +
                        tileId + "' at (" + std::to_string(x) + "," +
                        std::to_string(y) + ").");
+        }
+      }
+    }
+
+    for (std::size_t li = 1; li < m.layers.size(); li++) {
+      const auto &layer = m.layers[li];
+      if (static_cast<int>(layer.tiles.size()) != m.height) {
+        res.AddError("Map '" + m.id + "' layer '" + layer.name +
+                     "' row count mismatch.");
+        continue;
+      }
+      for (int y = 0; y < m.height; y++) {
+        for (int x = 0; x < m.width && x < static_cast<int>(layer.tiles[y].size());
+             x++) {
+          const auto &tid = layer.tiles[y][x];
+          if (!tid.empty() && project.tiles.find(tid) == project.tiles.end()) {
+            res.AddError("Map '" + m.id + "' layer '" + layer.name +
+                         "' unknown tile '" + tid + "'.");
+          }
         }
       }
     }
@@ -676,14 +1050,17 @@ bool ProjectLoader::SaveProject(const ProjectDefinition &project,
   const fs::path root(projectDir);
 
   // Save Hero
-  json heroJson = {{"id", project.hero.id},
-                   {"name", project.hero.name},
-                   {"maxHealth", project.hero.stats.maxHealth},
-                   {"health", project.hero.stats.health},
-                   {"attack", project.hero.stats.attack},
-                   {"defense", project.hero.stats.defense},
-                   {"spritePath", project.hero.spritePath},
-                   {"sourceRect", RectToJson(project.hero.sourceRect)}};
+  json heroJson = StatsToJson(project.hero.stats);
+  heroJson["id"] = project.hero.id;
+  heroJson["name"] = project.hero.name;
+  heroJson["spritePath"] = project.hero.spritePath;
+  heroJson["sourceRect"] = RectToJson(project.hero.sourceRect);
+  heroJson["walkAnim"] = AnimToJson(project.hero.walkAnim);
+  heroJson["portraitPath"] = project.hero.portraitPath;
+  heroJson["battleSpritePath"] = project.hero.battleSpritePath;
+  heroJson["battleRect"] = RectToJson(project.hero.battleRect);
+  heroJson["battleAnim"] = AnimToJson(project.hero.battleAnim);
+  heroJson["skillIds"] = project.hero.skillIds;
   if (!WriteJsonFile(root / "characters" / "hero.json", heroJson, errorOut)) {
     return false;
   }
@@ -697,6 +1074,19 @@ bool ProjectLoader::SaveProject(const ProjectDefinition &project,
     }
   }
   if (!WriteJsonFile(root / "tiles" / "tiles.json", {{"tiles", tilesArray}},
+                     errorOut)) {
+    return false;
+  }
+
+  // Save Skills
+  json skillsArray = json::array();
+  for (const auto &id : project.skillOrder) {
+    auto it = project.skills.find(id);
+    if (it != project.skills.end()) {
+      skillsArray.push_back(SkillToJson(it->second));
+    }
+  }
+  if (!WriteJsonFile(root / "skills" / "skills.json", {{"skills", skillsArray}},
                      errorOut)) {
     return false;
   }
@@ -767,11 +1157,13 @@ bool ProjectLoader::SaveProject(const ProjectDefinition &project,
                    {"startMapId", project.startMapId},
                    {"heroFile", "characters/hero.json"},
                    {"tilesFiles", {"tiles/tiles.json"}},
+                   {"skillFiles", {"skills/skills.json"}},
                    {"enemyFiles", {"enemies/enemies.json"}},
                    {"itemFiles", {"items/items.json"}},
                    {"dialogueFiles", {"dialogues/dialogues.json"}},
                    {"questFiles", {"quests/quests.json"}},
-                   {"mapFiles", mapFiles}};
+                   {"mapFiles", mapFiles},
+                   {"initialSwitches", project.initialSwitches}};
 
   return WriteJsonFile(root / "project.json", projJson, errorOut);
 }
@@ -785,42 +1177,68 @@ ProjectDefinition ProjectLoader::CreateTemplateProject(
   p.rootPath = projectDir;
   p.startMapId = "starter_map";
 
-  p.hero = {"hero",
-            "Hero",
-            {100, 100, 16, 8},
-            "assets/characters/micro_roguelike_packed.png",
-            {32, 0, 8, 8}};
+  p.hero.id = "hero";
+  p.hero.name = "Hero";
+  p.hero.spritePath = "assets/characters/walk_hero.png";
+  p.hero.sourceRect = {0, 0, 16, 16};
+  p.hero.walkAnim = {4, 0.16f, true, 16, 16};
+  p.hero.portraitPath = "assets/characters/portrait_hero.png";
+  p.hero.battleSpritePath = "assets/characters/hero_battle_sheet.png";
+  p.hero.battleRect = {0, 0, 240, 104};
 
   for (const auto &t : CreateDefaultTiles()) {
     p.tileOrder.push_back(t.id);
     p.tiles[t.id] = t;
   }
 
-  EnemyTemplate slime{"slime",
-                      "Slime",
-                      {40, 40, 10, 2},
-                      100,
-                      "assets/characters/micro_roguelike_packed.png",
-                      {64, 8, 8, 8}};
+  SkillDefinition slash{"power_slash", "Power Slash", "A heavy sword strike.",
+                        "physical",    "physical",    4,
+                        22,            "single",      "",
+                        0,             0,             0,
+                        0};
+  SkillDefinition heal{"mending_light", "Mending Light", "Restores 35 HP.",
+                       "heal",          "holy",          6,
+                       35,              "self",          "",
+                       0,               0,               0,
+                       0};
+  p.skillOrder = {slash.id, heal.id};
+  p.skills[slash.id] = slash;
+  p.skills[heal.id] = heal;
+
+  EnemyTemplate slime;
+  slime.id = "slime";
+  slime.name = "Slime";
+  slime.stats = {40, 40, 10, 2};
+  slime.experienceReward = 100;
+  slime.aiProfile = "aggressive";
+  slime.elementalModifiers = {{"fire", 150}};
+  slime.spritePath = "assets/enemies/walk_skeleton.png";
+  slime.sourceRect = {0, 0, 16, 16};
+  slime.walkAnim = {4, 0.2f, true, 16, 16};
+  slime.battleSpritePath = "assets/enemies/slime_battle_sheet.png";
+  slime.battleRect = {0, 0, 141, 107};
+  slime.battleAnim = {5, 0.18f, false, 141, 0};
   p.enemyOrder.push_back(slime.id);
   p.enemies[slime.id] = slime;
 
-  ItemDefinition potion{"healing_potion",
-                        "Healing Potion",
-                        "Restores 35 HP.",
-                        "consumable",
-                        35,
-                        0,
-                        0,
-                        "assets/characters/micro_roguelike_packed.png",
-                        {56, 64, 8, 8}};
+  ItemDefinition potion;
+  potion.id = "healing_potion";
+  potion.name = "Healing Potion";
+  potion.description = "Restores 40 HP.";
+  potion.type = "consumable";
+  potion.healAmount = 40;
+  potion.spritePath = "assets/characters/micro_roguelike_packed.png";
+  potion.sourceRect = {56, 64, 8, 8};
   p.itemOrder.push_back(potion.id);
   p.items[potion.id] = potion;
 
   DialogueDefinition welcome{
       "guide_welcome",
-      {{"Guide", "Welcome to " + p.name + "!"},
-       {"Guide", "Paint tiles and place NPCs or enemies in the Editor."}}};
+      {{"Guide", "Welcome to " + p.name + "!",
+        "assets/characters/portrait_elder.png"},
+       {"Guide", "Paint multi-layer maps and craft quests right in the Editor.",
+        "assets/characters/portrait_elder.png"}},
+      {}};
   p.dialogues[welcome.id] = welcome;
 
   MapDefinition m;
@@ -829,6 +1247,7 @@ ProjectDefinition ProjectLoader::CreateTemplateProject(
   m.width = 20;
   m.height = 15;
   m.tileSize = 32;
+  m.musicPath = "assets/music/theme_village.ogg";
   m.spawnX = 3;
   m.spawnY = 7;
   m.tiles.assign(m.height, std::vector<std::string>(m.width, "grass"));
@@ -843,6 +1262,17 @@ ProjectDefinition ProjectLoader::CreateTemplateProject(
   for (int x = 3; x <= 14; x++) {
     m.tiles[7][x] = "dirt";
   }
+  m.layers = {
+      {"Ground", true, false, false, m.tiles},
+      {"Decoration", true, false, false,
+       std::vector<std::vector<std::string>>(
+           m.height, std::vector<std::string>(m.width, ""))},
+      {"Objects", true, false, false,
+       std::vector<std::vector<std::string>>(
+           m.height, std::vector<std::string>(m.width, ""))},
+      {"Overhead", true, false, true,
+       std::vector<std::vector<std::string>>(
+           m.height, std::vector<std::string>(m.width, ""))}};
 
   MapEntityPlacement guide;
   guide.id = "npc_guide";
@@ -850,8 +1280,10 @@ ProjectDefinition ProjectLoader::CreateTemplateProject(
   guide.name = "Guide";
   guide.x = 5;
   guide.y = 6;
-  guide.spritePath = "assets/characters/micro_roguelike_packed.png";
-  guide.sourceRect = {64, 0, 8, 8};
+  guide.spritePath = "assets/characters/walk_npc1.png";
+  guide.sourceRect = {0, 0, 16, 16};
+  guide.anim = {4, 0.2f, true, 16, 16};
+  guide.portraitPath = "assets/characters/portrait_elder.png";
   guide.dialogueId = "guide_welcome";
   m.entities.push_back(guide);
 

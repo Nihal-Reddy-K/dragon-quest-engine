@@ -1,9 +1,10 @@
 {
   "name": "The Forgotten Realm",
-  "version": "1.0",
+  "version": "2.0",
   "startMapId": "village",
   "heroFile": "characters/hero.json",
   "tilesFiles": ["tiles/tiles.json"],
+  "skillFiles": ["skills/skills.json"],
   "enemyFiles": ["enemies/enemies.json"],
   "itemFiles": ["items/items.json"],
   "dialogueFiles": ["dialogues/dialogues.json"],
@@ -12,5 +13,8 @@
     "maps/village.json",
     "maps/forest.json",
     "maps/dungeon.json"
-  ]
+  ],
+  "initialSwitches": {
+    "asked_sanctum_lore": false
+  }
 }

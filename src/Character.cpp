@@ -10,6 +10,8 @@ const std::string &Character::GetName() const { return name; }
 
 const Stats &Character::GetStats() const { return stats; }
 
+void Character::SetStats(const Stats &newStats) { stats = newStats; }
+
 int Character::TakeDamage(int damage) {
   if (!IsAlive()) {
     return 0;

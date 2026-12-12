@@ -40,6 +40,10 @@ public:
   bool CompleteQuest(const QuestDefinition &quest, Player &player,
                      std::vector<std::string> &messages);
 
+  const std::unordered_map<std::string, QuestProgress> &GetAllProgress() const;
+  void RestoreProgress(
+      const std::unordered_map<std::string, QuestProgress> &saved);
+
 private:
   std::unordered_map<std::string, QuestProgress> progressByQuest;
 };

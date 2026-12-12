@@ -1,4 +1,5 @@
 #include "rendering/AssetManager.hpp"
+#include <algorithm>
 #include <filesystem>
 
 namespace fs = std::filesystem;
@@ -76,7 +77,76 @@ void AssetManager::PlaySfx(const std::string &relativePath) {
   }
 }
 
+void AssetManager::PlayMusic(const std::string &relativePath) {
+  if (!IsAudioDeviceReady() || relativePath == activeMusicPath) {
+    return;
+  }
+  StopMusic();
+  if (relativePath.empty()) {
+    return;
+  }
+
+  const std::string fullPath = ResolvePath(relativePath);
+  if (fullPath.empty()) {
+    return;
+  }
+  activeMusic = LoadMusicStream(fullPath.c_str());
+  if (activeMusic.frameCount > 0) {
+    activeMusic.looping = true;
+    SetMusicVolume(activeMusic, 0.35f);
+    PlayMusicStream(activeMusic);
+    hasActiveMusic = true;
+    activeMusicPath = relativePath;
+  }
+}
+
+void AssetManager::UpdateMusic() {
+  if (hasActiveMusic && IsAudioDeviceReady()) {
+    UpdateMusicStream(activeMusic);
+  }
+}
+
+void AssetManager::StopMusic() {
+  if (hasActiveMusic && IsAudioDeviceReady()) {
+    StopMusicStream(activeMusic);
+    UnloadMusicStream(activeMusic);
+  }
+  hasActiveMusic = false;
+  activeMusicPath.clear();
+}
+
+std::vector<std::string> AssetManager::ListAssetsByExtension(
+    const std::vector<std::string> &extensions) const {
+  std::vector<std::string> found;
+  auto scanRoot = [&](const fs::path &dir) {
+    if (!fs::exists(dir) || !fs::is_directory(dir)) {
+      return;
+    }
+    for (const auto &entry : fs::recursive_directory_iterator(dir)) {
+      if (!entry.is_regular_file()) {
+        continue;
+      }
+      std::string ext = entry.path().extension().string();
+      std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+      if (std::find(extensions.begin(), extensions.end(), ext) !=
+          extensions.end()) {
+        std::string rel = entry.path().generic_string();
+        if (std::find(found.begin(), found.end(), rel) == found.end()) {
+          found.push_back(rel);
+        }
+      }
+    }
+  };
+  scanRoot("assets");
+  if (!projectRoot.empty()) {
+    scanRoot(fs::path(projectRoot) / "assets");
+  }
+  std::sort(found.begin(), found.end());
+  return found;
+}
+
 void AssetManager::UnloadAll() {
+  StopMusic();
   for (auto &kv : textures) {
     if (kv.second.id != 0) {
       UnloadTexture(kv.second);

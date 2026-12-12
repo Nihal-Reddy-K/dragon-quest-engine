@@ -3,49 +3,87 @@
     {
       "id": "elder_intro",
       "lines": [
-        { "speaker": "Elder Aldric", "text": "Thank goodness you are here, Aric!" },
-        { "speaker": "Elder Aldric", "text": "Slimes overran Whispering Forest to the east." },
-        { "speaker": "Elder Aldric", "text": "Clear 2 Slimes, find the Dungeon Key, and slay the Skeleton Knight!" }
+        { "speaker": "Elder Aldric", "text": "Aric, the wardstone beneath Sunken Sanctum has cracked!", "portraitPath": "assets/characters/portrait_elder.png" },
+        { "speaker": "Elder Aldric", "text": "Corrupted Slimes now roam Whispering Weald, and Malakor stirs below.", "portraitPath": "assets/characters/portrait_elder.png" },
+        { "speaker": "Elder Aldric", "text": "Will you investigate the forest and reclaim the Sanctum Key?", "portraitPath": "assets/characters/portrait_elder.png" }
+      ],
+      "choices": [
+        { "text": "Tell me about the Sunken Sanctum first.", "nextDialogueId": "elder_lore", "setSwitch": "asked_sanctum_lore", "switchValue": true, "startQuestId": "save_the_realm" },
+        { "text": "I will set out immediately!", "nextDialogueId": "", "startQuestId": "save_the_realm" }
+      ]
+    },
+    {
+      "id": "elder_lore",
+      "lines": [
+        { "speaker": "Elder Aldric", "text": "Centuries ago, the Ashen Concord sealed Dread Wyrm Malakor beneath the eastern cliffs.", "portraitPath": "assets/characters/portrait_elder.png" },
+        { "speaker": "Elder Aldric", "text": "Seek our supplies in the northern square before crossing the bridge east.", "portraitPath": "assets/characters/portrait_elder.png" }
       ]
     },
     {
       "id": "elder_progress",
       "lines": [
-        { "speaker": "Elder Aldric", "text": "Check the supply chests in town, then head east to the Forest." },
-        { "speaker": "Elder Aldric", "text": "Return to me once the Skeleton Knight is defeated!" }
+        { "speaker": "Elder Aldric", "text": "Clear the Slimes in Whispering Weald, recover the Sanctum Key, and defeat Malakor!", "portraitPath": "assets/characters/portrait_elder.png" }
       ]
     },
     {
       "id": "elder_complete",
       "lines": [
-        { "speaker": "Elder Aldric", "text": "You defeated the Skeleton Knight and saved our village!" },
-        { "speaker": "Elder Aldric", "text": "Accept the Crest of Dawn as our eternal gratitude!" }
+        { "speaker": "Elder Aldric", "text": "The tremors have ceased! Dread Wyrm Malakor is vanquished!", "portraitPath": "assets/characters/portrait_elder.png" },
+        { "speaker": "Elder Aldric", "text": "Oakhaven owes you an eternal debt. Bear the Ashen Concord Crest with pride!", "portraitPath": "assets/characters/portrait_elder.png" }
+      ]
+    },
+    {
+      "id": "lyra_intro",
+      "lines": [
+        { "speaker": "Herbalist Lyra", "text": "When the Slimes surged into Whispering Weald, I dropped my Botanical Codex!", "portraitPath": "assets/characters/portrait_herbalist.png" },
+        { "speaker": "Herbalist Lyra", "text": "Could you look for it near the southern forest clearing?", "portraitPath": "assets/characters/portrait_herbalist.png" }
+      ],
+      "choices": [
+        { "text": "I'll recover your Codex.", "nextDialogueId": "", "startQuestId": "lyras_remedy" },
+        { "text": "Maybe later.", "nextDialogueId": "" }
+      ]
+    },
+    {
+      "id": "lyra_progress",
+      "lines": [
+        { "speaker": "Herbalist Lyra", "text": "My Codex should be in a chest south of the forest river. Stay safe!", "portraitPath": "assets/characters/portrait_herbalist.png" }
+      ]
+    },
+    {
+      "id": "lyra_complete",
+      "lines": [
+        { "speaker": "Herbalist Lyra", "text": "You found my Codex untouched! Please take this Whisperwind Charm in thanks!", "portraitPath": "assets/characters/portrait_herbalist.png" }
       ]
     },
     {
       "id": "guard_talk",
       "lines": [
-        { "speaker": "Village Guard", "text": "Take the east road to reach Whispering Forest." },
-        { "speaker": "Village Guard", "text": "Press [I] to open your inventory and equip gear!" }
-      ]
-    },
-    {
-      "id": "innkeeper_talk",
-      "lines": [
-        { "speaker": "Innkeeper Mara", "text": "There are potions in the chest behind our village square." },
-        { "speaker": "Innkeeper Mara", "text": "Stay safe out there, young hero!" }
+        { "speaker": "Captain Gareth", "text": "Press [I] to equip armor & weapons before challenging the Sanctum.", "portraitPath": "assets/characters/portrait_guard.png" },
+        { "speaker": "Captain Gareth", "text": "In battle, use Guard Break on tough enemies and watch for Boss telegraphs!", "portraitPath": "assets/characters/portrait_guard.png" }
       ]
     },
     {
       "id": "village_sign",
       "lines": [
-        { "speaker": "Signpost", "text": "East -> Whispering Forest -> Ancient Dungeon" }
+        { "speaker": "Road Sign", "text": "East -> Whispering Weald -> Sunken Sanctum" }
       ]
     },
     {
       "id": "forest_sign",
       "lines": [
-        { "speaker": "Forest Sign", "text": "West: Village  |  East: Ancient Dungeon (Key Required)" }
+        { "speaker": "Forest Marker", "text": "Rumor tells of a Moonlit Blade hidden in the northern grove..." }
+      ]
+    },
+    {
+      "id": "moonwell_rest",
+      "lines": [
+        { "speaker": "Moonwell Spring", "text": "You drink from the luminous spring. Your HP and MP are completely restored!" }
+      ]
+    },
+    {
+      "id": "brazier_rest",
+      "lines": [
+        { "speaker": "Sanctum Brazier", "text": "Warm azure flames wash over you, restoring all HP and MP before the trial ahead." }
       ]
     }
   ]

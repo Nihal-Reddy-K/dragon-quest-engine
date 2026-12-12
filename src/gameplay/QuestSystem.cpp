@@ -192,3 +192,13 @@ bool QuestSystem::CompleteQuest(const QuestDefinition &quest, Player &player,
   }
   return true;
 }
+
+const std::unordered_map<std::string, QuestProgress> &
+QuestSystem::GetAllProgress() const {
+  return progressByQuest;
+}
+
+void QuestSystem::RestoreProgress(
+    const std::unordered_map<std::string, QuestProgress> &saved) {
+  progressByQuest = saved;
+}

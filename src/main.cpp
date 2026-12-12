@@ -1,6 +1,7 @@
 #include "editor/MapEditor.hpp"
 #include "raylib.h"
 #include "runtime/GameRuntime.hpp"
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -29,7 +30,18 @@ int main(int argc, char *argv[]) {
   }
 
   SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-  InitWindow(1280, 760, "Dynamic 2D RPG Maker Engine");
+  InitWindow(1200, 650, "RealmForge - 2D RPG Maker Engine");
+
+  // Fit window comfortably inside monitor bounds so Windows never clips or
+  // clamps client dimensions relative to mouse coordinates.
+  const int mon = GetCurrentMonitor();
+  const int monW = GetMonitorWidth(mon);
+  const int monH = GetMonitorHeight(mon);
+  const int targetW = std::min(1360, std::max(960, monW - 40));
+  const int targetH = std::min(760, std::max(600, monH - 70));
+  SetWindowSize(targetW, targetH);
+  SetWindowPosition((monW - targetW) / 2, std::max(24, (monH - targetH) / 2 - 12));
+
   SetTargetFPS(60);
   InitAudioDevice();
 

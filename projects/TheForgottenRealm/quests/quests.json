@@ -2,30 +2,48 @@
   "quests": [
     {
       "id": "save_the_realm",
-      "name": "Save the Forgotten Realm",
-      "description": "Aid Elder Aldric by clearing the Forest and Ancient Dungeon.",
+      "name": "The Ashen Concord",
+      "description": "Aid Elder Aldric by clearing Whispering Weald and defeating Malakor in Sunken Sanctum.",
+      "category": "main",
       "objectives": [
         {
           "type": "kill",
           "targetId": "slime",
-          "description": "Defeat Forest Slimes",
+          "description": "Clear Forest Slimes",
           "requiredCount": 2
         },
         {
           "type": "collect",
           "targetId": "dungeon_key",
-          "description": "Find the Dungeon Key",
+          "description": "Find the Sanctum Key",
           "requiredCount": 1
         },
         {
           "type": "kill",
-          "targetId": "skeleton",
-          "description": "Defeat Skeleton Knight",
+          "targetId": "malakor",
+          "description": "Defeat Dread Wyrm Malakor",
           "requiredCount": 1
         }
       ],
       "rewardXp": 300,
       "rewardItemId": "elder_crest",
+      "rewardItemQty": 1
+    },
+    {
+      "id": "lyras_remedy",
+      "name": "Lyra's Lost Codex",
+      "description": "Recover Herbalist Lyra's Botanical Codex from Whispering Weald.",
+      "category": "side",
+      "objectives": [
+        {
+          "type": "collect",
+          "targetId": "lyras_tome",
+          "description": "Find Botanical Codex",
+          "requiredCount": 1
+        }
+      ],
+      "rewardXp": 150,
+      "rewardItemId": "silver_charm",
       "rewardItemQty": 1
     }
   ]

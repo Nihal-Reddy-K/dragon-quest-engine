@@ -36,10 +36,16 @@ add_executable(DragonQuestRPG
     src/data/ProjectLoader.cpp
     src/gameplay/QuestSystem.cpp
     src/gameplay/EventSystem.cpp
+    src/combat/EnemyAI.cpp
+    src/combat/BattleSystem.cpp
     src/rendering/AssetManager.cpp
     src/rendering/WorldRenderer.cpp
+    src/runtime/SaveManager.cpp
     src/runtime/GameRuntime.cpp
     src/ui/SimpleUI.cpp
+    src/editor/ViewportTransform.cpp
+    src/editor/EditorHistory.cpp
+    src/editor/DatabaseWindow.cpp
     src/editor/MapEditor.cpp
 )
 
@@ -79,6 +85,11 @@ add_executable(DragonQuestRPGTests
     src/data/ProjectLoader.cpp
     src/gameplay/QuestSystem.cpp
     src/gameplay/EventSystem.cpp
+    src/combat/EnemyAI.cpp
+    src/combat/BattleSystem.cpp
+    src/runtime/SaveManager.cpp
+    src/editor/ViewportTransform.cpp
+    src/editor/EditorHistory.cpp
 )
 
 target_compile_features(DragonQuestRPGTests PRIVATE cxx_std_17)

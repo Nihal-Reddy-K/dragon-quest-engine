@@ -1,18 +1,18 @@
-# Dynamic 2D RPG Maker Engine
+# RealmForge — Dynamic 2D RPG Maker Engine
 
-A C++17 and raylib 5.5 **data-driven 2D RPG Maker-style engine** with a visual map/entity editor, JSON project persistence, reusable gameplay systems (combat, inventory, equipment, quests, dialogue, events), licensed CC0 sprites & audio, and a playable 3-area demonstration RPG (**The Forgotten Realm**).
+A C++17 and raylib 5.5 **RPG Maker-style 2D game creation platform** featuring a dark brown-fantasy visual editor, multi-layer maps, undo/redo history, integrated database & asset studio, visual event sequencing, JRPG turn-based combat with skills/status effects/boss AI, directional sprite animations, save/load slots, and a story-driven 3-area demo RPG (**The Forgotten Realm**).
 
 ## Architecture Overview
 
-- **Core Simulation (`include/` & `src/`):** `Entity`, `Character`, `Player`, `Enemy`, `Stats`, `Inventory`, `World` (raylib-independent).
-- **Data Layer (`include/data/`, `src/data/`):** `Definitions.hpp` & `ProjectLoader` (`nlohmann/json` v3.11.3, MIT) for loading, validating, creating, and saving RPG projects.
-- **Gameplay Systems (`include/gameplay/`, `src/gameplay/`):** `QuestSystem` and `EventSystem` (switches, triggers, actions).
-- **Rendering (`include/rendering/`, `src/rendering/`):** `AssetManager` (pixel-art `Texture2D` & `.ogg` SFX cache) and `WorldRenderer` (sprite-region tile & entity rendering).
-- **Editor (`include/editor/`, `include/ui/`):** `MapEditor` & `SimpleUI` (menu bar, tools, tile palette, grid, pan/zoom, entity placement & inspector, dialogue quick-editor).
-- **Runtime (`include/runtime/`):** `GameRuntime` (independent playable RPG runner supporting multi-map teleports, combat, inventory/equipment, quests, and dialogue).
-- **Demo Project (`projects/TheForgottenRealm/`):** 3 connected maps (`village`, `forest`, `dungeon`), NPCs, Slimes, Skeleton Knight boss, items/equipment, dialogue, and a full quest.
+- **Core Simulation (`include/`, `src/`):** `Entity`, `Character`, `Player`, `Enemy`, `Stats` (HP, MP, ATK, DEF, MATK, MDEF, SPD, Crit, Accuracy, Evasion), `Inventory` (stackable), `World` (multi-layer walkability).
+- **Data & Persistence (`include/data/`, `src/data/`):** `Definitions.hpp`, `ProjectLoader` (`nlohmann/json` v3.11.3, MIT) supporting multi-layer maps, skills, branching dialogues, quests, events, switches, and validation.
+- **Gameplay & Combat (`include/gameplay/`, `include/combat/`):** `QuestSystem`, `EventSystem`, and `BattleSystem` (speed turn order, physical/magical skills, status effects, rule-based enemy AI & 2-phase boss encounters) — all raylib-free and unit-tested.
+- **Rendering & Audio (`include/rendering/`):** `AssetManager` (pixel-art `Texture2D`, `.ogg` SFX, streaming looping `Music`), `WorldRenderer` (central `Camera2D` multi-layer rendering with animated tiles, directional character walk frames, and overhead pass).
+- **Editor (`include/editor/`, `include/ui/`):** `Theme` (Brown Fantasy design system), `SimpleUI`, `ViewportTransform` (single source of truth matching `Camera2D`), `EditorHistory` (`Ctrl+Z`/`Ctrl+Y` command pattern), `DatabaseWindow` (10 tabs including Visual Event Editor & Asset Browser), and `MapEditor`.
+- **Runtime (`include/runtime/`):** `GameRuntime` & `SaveManager` (overworld exploration, animated characters, portrait dialogue boxes with branching choices, full JRPG battle screen, inventory/equipment UI, quest journal, pause & save/load).
+- **Demo RPG (`projects/TheForgottenRealm/`):** 3 multi-layer maps (*Oakhaven Village*, *Whispering Weald*, *Sunken Sanctum*), NPCs with portraits & choices, Main Quest (*The Ashen Concord*) + Side Quest (*Lyra's Lost Codex*), hidden *Moonlit Blade*, and 2-phase Boss *Dread Wyrm Malakor*.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/STUDY_GUIDE.md](docs/STUDY_GUIDE.md), and [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) for deep dives, and [ASSET_CREDITS.md](ASSET_CREDITS.md) for CC0 asset licenses.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/STUDY_GUIDE.md](docs/STUDY_GUIDE.md), [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), and [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## Build & Test Instructions (Windows / MSYS2 UCRT64)
 
@@ -24,15 +24,15 @@ ctest --test-dir build --output-on-failure
 
 ## Launch Modes
 
-- **Visual Map Editor (default, opens `projects/TheForgottenRealm`):**
+- **RealmForge Visual Editor (default):**
   ```powershell
   .\build\DragonQuestRPG.exe
   ```
-- **Standalone Demo Game (`The Forgotten Realm`):**
+- **Standalone Demo (*The Forgotten Realm*):**
   ```powershell
   .\build\DragonQuestRPG.exe --demo
   ```
-- **Play Any Custom Project Folder:**
+- **Play Any Custom Project:**
   ```powershell
   .\build\DragonQuestRPG.exe --play projects\MyRPG
   ```
@@ -40,31 +40,24 @@ ctest --test-dir build --output-on-failure
 ## Controls
 
 ### Visual Editor
-- **Left Click / Drag:** Paint tiles, place Spawn/NPC/Enemy/Chest/Door/Sign, or select entity
+- **Left Click / Drag:** Paint/Erase tiles, Rect Fill, Flood Fill, Select Region, Place/Select Entity
 - **Right / Middle Drag:** Pan camera
-- **Mouse Wheel:** Zoom in/out (`50%`–`400%`)
-- **`G`:** Toggle grid overlay
-- **`Ctrl + S`:** Save project
-- **`F5`:** Save and launch current project in Runtime (`F5` again returns to Editor)
+- **Mouse Wheel:** Zoom smoothly toward cursor (`40%`–`400%`)
+- **`Ctrl + Z` / `Ctrl + Y`:** Undo / Redo
+- **`Ctrl + C` / `Ctrl + V`:** Copy / Paste selected tile region
+- **`Ctrl + D` / `Delete`:** Duplicate / Delete selected entity
+- **`G`:** Toggle grid   |   **`Ctrl + S`:** Save project   |   **`F5`:** Save & Play Runtime
 
 ### Game Runtime
-- **`W`/`A`/`S`/`D` or Arrow Keys:** Move one tile
-- **`E` / `Enter`:** Interact with NPC, Chest, Door, or Sign
-- **`Space`:** Attack adjacent enemy / advance dialogue
-- **`I`:** Open/close Inventory & Equipment (`Up`/`Down` select, `U`/`Enter` use or equip)
-- **`Q`:** Toggle Quest Tracker
-- **`R`:** Restart if defeated
-- **`F5`:** Return to Editor (when launched from Editor) / **`Esc`:** Exit (in `--demo` / `--play`)
-
-## Implemented Features (Day 3)
-
-- JSON-driven project format (`project.json`, tiles, hero, enemies, items, dialogues, quests, maps, events) with validation and error reporting.
-- Separation of tile appearance (`spritePath`, `sourceRect`) from behavior (`walkable`, `terrain`).
-- Visual Map Editor: create/open/save projects, create/resize/switch maps, paint/erase tiles, place & inspect entities, edit tile walkability & NPC dialogue, launch Runtime directly.
-- Gameplay Runtime: multi-map teleports, multiple enemies with configurable templates, attack/defense combat, stackable items, consumables, weapon/armor stat modifiers, quests, dialogue box, switches, doors, chests, CC0 Kenney spritesheets and SFX.
+- **`W`/`A`/`S`/`D` or Arrow Keys:** Move & turn facing direction
+- **`E` / `Enter`:** Interact with NPCs, Chests, Doors, Signs
+- **`Space`:** Engage adjacent enemy in Battle / Advance dialogue / Confirm action
+- **`I`:** Inventory & Equipment (`Up`/`Down`, `U`/`Enter` to use or equip)
+- **`Q`:** Toggle Quest Journal   |   **`Esc`:** Pause Menu (Save/Load Slot 1, Resume, Return to Editor)
+- **`F5`:** Return to Editor (when launched from Editor)
 
 ## Remaining Limitations
 
-- Enemy templates, item definitions, quest definitions, and complex multi-action events are authored in JSON files (the Editor currently provides inline editing for map tiles, tile walkability, map dimensions, entity placement/stats, and single-line NPC/sign dialogue).
-- Static sprite frames (no multi-frame walking animation yet) and SFX only (no looping background music tracks yet).
-- No undo/redo stack in the Map Editor and no player save/load game slot in Runtime yet.
+- Audio volume/mute sliders and multi-slot save UI (currently saves/loads Slot 1) are not yet exposed in an Options screen.
+- Enemy overworld sprites use single-frame icons while Hero/NPCs use 4-direction animated spritesheets (`walk_hero.png`, `walk_npc1.png`, `walk_npc2.png`).
+- Entity movement/dragging is edited via X/Y steppers or `Ctrl+D` duplication rather than click-and-drag directly on the canvas.

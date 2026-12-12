@@ -84,8 +84,43 @@ EventOutcome EventSystem::ExecuteEvent(const EventDefinition &ev,
       outcome.targetMapId = action.target;
       outcome.targetX = action.x;
       outcome.targetY = action.y;
+    } else if (action.type == "give_xp") {
+      const int prevLv = player.GetLevel();
+      player.GainExperience(action.amount);
+      outcome.messages.push_back("Gained " + std::to_string(action.amount) +
+                                 " XP!");
+      if (player.GetLevel() > prevLv) {
+        outcome.messages.push_back("Level up! Reached level " +
+                                   std::to_string(player.GetLevel()) + "!");
+      }
+    } else if (action.type == "heal_party") {
+      Stats s = player.GetStats();
+      s.health = s.maxHealth;
+      s.mana = s.maxMana;
+      player.SetStats(s);
+      outcome.messages.push_back("Restored full HP and MP!");
+    } else if (action.type == "branch_switch") {
+      outcome.dialogueId =
+          GetSwitch(action.target) ? action.elseTarget : outcome.dialogueId;
     }
   }
 
   return outcome;
+}
+
+const std::unordered_map<std::string, bool> &
+EventSystem::GetAllSwitches() const {
+  return switches;
+}
+
+const std::unordered_set<std::string> &
+EventSystem::GetTriggeredEvents() const {
+  return triggeredOnce;
+}
+
+void EventSystem::RestoreState(
+    const std::unordered_map<std::string, bool> &savedSwitches,
+    const std::unordered_set<std::string> &savedTriggered) {
+  switches = savedSwitches;
+  triggeredOnce = savedTriggered;
 }

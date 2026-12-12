@@ -35,6 +35,7 @@ private:
   int tileSize = TILE_SIZE;
   std::array<std::array<TileType, MAP_WIDTH>, MAP_HEIGHT> tiles{};
   std::vector<std::vector<std::string>> tileIds;
+  std::vector<std::vector<bool>> walkabilityGrid;
   std::unordered_map<std::string, bool> walkability;
   bool usingDynamicMap = false;
 };
