@@ -1,0 +1,128 @@
+{
+  "id": "village",
+  "name": "Oakhaven Village",
+  "width": 20,
+  "height": 15,
+  "tileSize": 32,
+  "spawnX": 4,
+  "spawnY": 7,
+  "tiles": [
+    ["tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree"],
+    ["tree","grass","grass","house_wall","house_wall","house_wall","grass","grass","grass","grass","grass","grass","house_wall","house_wall","house_wall","grass","grass","water","water","tree"],
+    ["tree","grass","flower_grass","house_wall","house_wall","house_wall","grass","grass","stone","stone","stone","grass","house_wall","house_wall","house_wall","grass","grass","water","water","tree"],
+    ["tree","grass","grass","grass","dirt","grass","grass","stone","stone","stone","stone","stone","grass","dirt","grass","grass","grass","shallow_water","water","tree"],
+    ["tree","grass","grass","grass","dirt","grass","grass","stone","stone","stone","stone","stone","grass","dirt","grass","flower_grass","grass","shallow_water","water","tree"],
+    ["tree","grass","flower_grass","grass","dirt","dirt","dirt","stone","stone","stone","stone","stone","dirt","dirt","grass","grass","grass","water","water","tree"],
+    ["tree","grass","grass","grass","grass","grass","grass","stone","stone","stone","stone","stone","grass","grass","grass","grass","grass","water","water","tree"],
+    ["tree","grass","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","dirt","bridge","dirt","dirt"],
+    ["tree","grass","grass","grass","grass","grass","grass","stone","stone","stone","stone","stone","grass","grass","grass","grass","grass","water","water","tree"],
+    ["tree","grass","flower_grass","grass","grass","grass","grass","grass","dirt","grass","grass","grass","grass","flower_grass","grass","grass","grass","water","water","tree"],
+    ["tree","grass","grass","house_wall","house_wall","house_wall","grass","grass","dirt","grass","grass","grass","grass","grass","grass","grass","grass","shallow_water","water","tree"],
+    ["tree","grass","grass","house_wall","house_wall","house_wall","grass","grass","dirt","grass","grass","flower_grass","grass","grass","grass","grass","grass","water","water","tree"],
+    ["tree","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","water","water","tree"],
+    ["tree","grass","flower_grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","grass","flower_grass","grass","grass","water","water","tree"],
+    ["tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree"]
+  ],
+  "entities": [
+    {
+      "id": "npc_elder",
+      "type": "npc",
+      "name": "Elder Aldric",
+      "x": 9,
+      "y": 5,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 64, "y": 0, "width": 8, "height": 8 },
+      "movement": "static",
+      "dialogueId": "elder_progress"
+    },
+    {
+      "id": "npc_guard",
+      "type": "npc",
+      "name": "Village Guard",
+      "x": 15,
+      "y": 6,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 48, "y": 0, "width": 8, "height": 8 },
+      "movement": "static",
+      "dialogueId": "guard_talk"
+    },
+    {
+      "id": "npc_innkeeper",
+      "type": "npc",
+      "name": "Innkeeper Mara",
+      "x": 4,
+      "y": 4,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 40, "y": 0, "width": 8, "height": 8 },
+      "movement": "static",
+      "dialogueId": "innkeeper_talk"
+    },
+    {
+      "id": "sign_village",
+      "type": "sign",
+      "name": "East Road Sign",
+      "x": 15,
+      "y": 8,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 32, "y": 56, "width": 8, "height": 8 },
+      "dialogueId": "village_sign"
+    },
+    {
+      "id": "chest_village_potions",
+      "type": "chest",
+      "name": "Supply Chest",
+      "x": 8,
+      "y": 2,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 72, "y": 24, "width": 8, "height": 8 },
+      "itemId": "healing_potion",
+      "itemQty": 2
+    },
+    {
+      "id": "chest_village_armor",
+      "type": "chest",
+      "name": "Armory Chest",
+      "x": 10,
+      "y": 2,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 72, "y": 24, "width": 8, "height": 8 },
+      "itemId": "leather_armor",
+      "itemQty": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_elder_complete",
+      "name": "Elder Complete Quest",
+      "trigger": "interact",
+      "targetEntityId": "npc_elder",
+      "once": true,
+      "actions": [
+        { "type": "complete_quest", "target": "save_the_realm" },
+        { "type": "dialogue", "target": "elder_complete" }
+      ]
+    },
+    {
+      "id": "ev_elder_start",
+      "name": "Elder Start Quest",
+      "trigger": "interact",
+      "targetEntityId": "npc_elder",
+      "once": true,
+      "actions": [
+        { "type": "start_quest", "target": "save_the_realm" },
+        { "type": "dialogue", "target": "elder_intro" }
+      ]
+    },
+    {
+      "id": "ev_to_forest",
+      "name": "Road to Forest",
+      "trigger": "enter_tile",
+      "x": 19,
+      "y": 7,
+      "once": false,
+      "actions": [
+        { "type": "teleport", "target": "forest", "x": 1, "y": 7 }
+      ]
+    }
+  ]
+}

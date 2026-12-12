@@ -1,11 +1,9 @@
-
 #pragma once
 
-#include "Entity.hpp"
+#include "Enemy.hpp"
 #include "Player.hpp"
 #include "Renderer.hpp"
 #include "World.hpp"
-
 
 class Game {
 public:
@@ -18,8 +16,11 @@ public:
   void Shutdown();
 
 private:
+  void HandleMovement();
+  void HandleCombat();
+
   World world;
   Player player;
-  Entity npc;
+  Enemy enemy;
   Renderer renderer;
 };

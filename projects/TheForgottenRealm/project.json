@@ -1,0 +1,16 @@
+{
+  "name": "The Forgotten Realm",
+  "version": "1.0",
+  "startMapId": "village",
+  "heroFile": "characters/hero.json",
+  "tilesFiles": ["tiles/tiles.json"],
+  "enemyFiles": ["enemies/enemies.json"],
+  "itemFiles": ["items/items.json"],
+  "dialogueFiles": ["dialogues/dialogues.json"],
+  "questFiles": ["quests/quests.json"],
+  "mapFiles": [
+    "maps/village.json",
+    "maps/forest.json",
+    "maps/dungeon.json"
+  ]
+}

@@ -8,3 +8,6 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+docs/DEVELOPMENT_ROADMAP.md
+docs/STUDY_GUIDE.md

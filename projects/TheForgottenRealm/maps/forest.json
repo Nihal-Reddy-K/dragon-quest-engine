@@ -1,0 +1,129 @@
+{
+  "id": "forest",
+  "name": "Whispering Forest",
+  "width": 22,
+  "height": 15,
+  "tileSize": 32,
+  "spawnX": 1,
+  "spawnY": 7,
+  "tiles": [
+    ["tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree"],
+    ["tree","grass","grass","tree","grass","grass","grass","flower_grass","grass","tree","water","water","grass","grass","grass","tree","grass","grass","flower_grass","grass","grass","tree"],
+    ["tree","grass","dirt","dirt","dirt","grass","grass","grass","grass","tree","water","water","grass","dirt","dirt","dirt","dirt","grass","grass","tree","grass","tree"],
+    ["tree","grass","dirt","tree","dirt","grass","tree","tree","grass","grass","shallow_water","water","grass","dirt","tree","tree","dirt","grass","tree","tree","grass","tree"],
+    ["tree","grass","dirt","tree","dirt","dirt","dirt","grass","grass","grass","water","water","grass","dirt","grass","grass","dirt","grass","grass","grass","grass","tree"],
+    ["tree","flower_grass","dirt","grass","grass","grass","dirt","grass","tree","grass","water","water","grass","dirt","grass","flower_grass","dirt","dirt","grass","tree","grass","tree"],
+    ["tree","grass","dirt","grass","tree","grass","dirt","grass","grass","grass","water","water","grass","dirt","grass","grass","grass","dirt","grass","grass","grass","tree"],
+    ["dirt","dirt","dirt","grass","grass","grass","dirt","dirt","dirt","dirt","bridge","bridge","dirt","dirt","grass","tree","grass","dirt","dirt","dirt","dirt","dirt"],
+    ["tree","grass","grass","grass","tree","grass","grass","grass","grass","grass","water","water","grass","grass","grass","grass","grass","grass","grass","tree","grass","tree"],
+    ["tree","grass","flower_grass","dirt","dirt","dirt","dirt","dirt","grass","grass","water","water","grass","grass","dirt","dirt","dirt","dirt","grass","grass","grass","tree"],
+    ["tree","grass","grass","dirt","tree","tree","grass","dirt","grass","tree","water","water","grass","grass","dirt","tree","tree","dirt","grass","flower_grass","grass","tree"],
+    ["tree","tree","grass","dirt","grass","grass","grass","dirt","dirt","dirt","bridge","dirt","dirt","dirt","dirt","grass","grass","dirt","grass","grass","grass","tree"],
+    ["tree","grass","grass","grass","grass","flower_grass","grass","grass","grass","grass","water","water","grass","grass","grass","grass","flower_grass","grass","grass","tree","grass","tree"],
+    ["tree","grass","grass","tree","grass","grass","grass","grass","tree","grass","water","water","grass","grass","tree","grass","grass","grass","grass","grass","grass","tree"],
+    ["tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree","tree"]
+  ],
+  "entities": [
+    {
+      "id": "forest_slime_1",
+      "type": "enemy",
+      "name": "Forest Slime",
+      "definitionId": "slime",
+      "x": 6,
+      "y": 7,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 64, "y": 8, "width": 8, "height": 8 },
+      "health": 40,
+      "attack": 10,
+      "defense": 2,
+      "experienceReward": 100,
+      "movement": "wander"
+    },
+    {
+      "id": "forest_slime_2",
+      "type": "enemy",
+      "name": "Forest Slime",
+      "definitionId": "slime",
+      "x": 14,
+      "y": 4,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 64, "y": 8, "width": 8, "height": 8 },
+      "health": 40,
+      "attack": 10,
+      "defense": 2,
+      "experienceReward": 100,
+      "movement": "wander"
+    },
+    {
+      "id": "forest_slime_3",
+      "type": "enemy",
+      "name": "Moss Slime",
+      "definitionId": "slime",
+      "x": 15,
+      "y": 11,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 64, "y": 8, "width": 8, "height": 8 },
+      "health": 45,
+      "attack": 11,
+      "defense": 3,
+      "experienceReward": 120,
+      "movement": "static"
+    },
+    {
+      "id": "chest_forest_sword",
+      "type": "chest",
+      "name": "Traveler's Chest",
+      "x": 5,
+      "y": 2,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 72, "y": 24, "width": 8, "height": 8 },
+      "itemId": "iron_sword",
+      "itemQty": 1
+    },
+    {
+      "id": "chest_dungeon_key",
+      "type": "chest",
+      "name": "Ruined Chest",
+      "x": 17,
+      "y": 12,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 72, "y": 24, "width": 8, "height": 8 },
+      "itemId": "dungeon_key",
+      "itemQty": 1
+    },
+    {
+      "id": "sign_forest",
+      "type": "sign",
+      "name": "Forest Signpost",
+      "x": 3,
+      "y": 6,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 32, "y": 56, "width": 8, "height": 8 },
+      "dialogueId": "forest_sign"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_back_to_village",
+      "name": "Back to Village",
+      "trigger": "enter_tile",
+      "x": 0,
+      "y": 7,
+      "once": false,
+      "actions": [
+        { "type": "teleport", "target": "village", "x": 18, "y": 7 }
+      ]
+    },
+    {
+      "id": "ev_to_dungeon",
+      "name": "Enter Ancient Dungeon",
+      "trigger": "enter_tile",
+      "x": 21,
+      "y": 7,
+      "once": false,
+      "actions": [
+        { "type": "teleport", "target": "dungeon", "x": 1, "y": 7 }
+      ]
+    }
+  ]
+}

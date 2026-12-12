@@ -1,0 +1,32 @@
+{
+  "quests": [
+    {
+      "id": "save_the_realm",
+      "name": "Save the Forgotten Realm",
+      "description": "Aid Elder Aldric by clearing the Forest and Ancient Dungeon.",
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "slime",
+          "description": "Defeat Forest Slimes",
+          "requiredCount": 2
+        },
+        {
+          "type": "collect",
+          "targetId": "dungeon_key",
+          "description": "Find the Dungeon Key",
+          "requiredCount": 1
+        },
+        {
+          "type": "kill",
+          "targetId": "skeleton",
+          "description": "Defeat Skeleton Knight",
+          "requiredCount": 1
+        }
+      ],
+      "rewardXp": 300,
+      "rewardItemId": "elder_crest",
+      "rewardItemQty": 1
+    }
+  ]
+}

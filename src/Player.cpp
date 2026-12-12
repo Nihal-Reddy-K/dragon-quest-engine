@@ -1,8 +1,28 @@
 #include "Player.hpp"
+#include "data/Definitions.hpp"
 
-Player::Player(int startX, int startY) : Entity(startX, startY) {}
+Player::Player(int startX, int startY)
+    : Character(startX, startY, {100, 100, 15, 8}, "Hero") {}
+
+void Player::Configure(const CharacterDefinition &definition) {
+  name = definition.name.empty() ? "Hero" : definition.name;
+  stats = definition.stats;
+  level = 1;
+  experience = 0;
+  weaponId.clear();
+  armorId.clear();
+}
+
+void Player::SetPosition(int newX, int newY) {
+  x = newX;
+  y = newY;
+}
 
 void Player::Move(int dx, int dy, const World &world) {
+  if (!IsAlive()) {
+    return;
+  }
+
   int newX = x + dx;
   int newY = y + dy;
 
@@ -11,3 +31,36 @@ void Player::Move(int dx, int dy, const World &world) {
     y = newY;
   }
 }
+
+void Player::GainExperience(int amount) {
+  if (amount <= 0) {
+    return;
+  }
+
+  experience += amount;
+
+  while (experience >= GetExperienceToNextLevel()) {
+    experience -= GetExperienceToNextLevel();
+    level++;
+
+    BoostStats(20, 5, 2);
+  }
+}
+
+int Player::GetLevel() const { return level; }
+
+int Player::GetExperience() const { return experience; }
+
+int Player::GetExperienceToNextLevel() const { return level * 100; }
+
+void Player::EquipWeapon(const std::string &itemId) { weaponId = itemId; }
+
+void Player::EquipArmor(const std::string &itemId) { armorId = itemId; }
+
+const std::string &Player::GetWeaponId() const { return weaponId; }
+
+const std::string &Player::GetArmorId() const { return armorId; }
+
+Inventory &Player::GetInventory() { return inventory; }
+
+const Inventory &Player::GetInventory() const { return inventory; }

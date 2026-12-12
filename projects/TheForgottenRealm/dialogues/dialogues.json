@@ -1,0 +1,52 @@
+{
+  "dialogues": [
+    {
+      "id": "elder_intro",
+      "lines": [
+        { "speaker": "Elder Aldric", "text": "Thank goodness you are here, Aric!" },
+        { "speaker": "Elder Aldric", "text": "Slimes overran Whispering Forest to the east." },
+        { "speaker": "Elder Aldric", "text": "Clear 2 Slimes, find the Dungeon Key, and slay the Skeleton Knight!" }
+      ]
+    },
+    {
+      "id": "elder_progress",
+      "lines": [
+        { "speaker": "Elder Aldric", "text": "Check the supply chests in town, then head east to the Forest." },
+        { "speaker": "Elder Aldric", "text": "Return to me once the Skeleton Knight is defeated!" }
+      ]
+    },
+    {
+      "id": "elder_complete",
+      "lines": [
+        { "speaker": "Elder Aldric", "text": "You defeated the Skeleton Knight and saved our village!" },
+        { "speaker": "Elder Aldric", "text": "Accept the Crest of Dawn as our eternal gratitude!" }
+      ]
+    },
+    {
+      "id": "guard_talk",
+      "lines": [
+        { "speaker": "Village Guard", "text": "Take the east road to reach Whispering Forest." },
+        { "speaker": "Village Guard", "text": "Press [I] to open your inventory and equip gear!" }
+      ]
+    },
+    {
+      "id": "innkeeper_talk",
+      "lines": [
+        { "speaker": "Innkeeper Mara", "text": "There are potions in the chest behind our village square." },
+        { "speaker": "Innkeeper Mara", "text": "Stay safe out there, young hero!" }
+      ]
+    },
+    {
+      "id": "village_sign",
+      "lines": [
+        { "speaker": "Signpost", "text": "East -> Whispering Forest -> Ancient Dungeon" }
+      ]
+    },
+    {
+      "id": "forest_sign",
+      "lines": [
+        { "speaker": "Forest Sign", "text": "West: Village  |  East: Ancient Dungeon (Key Required)" }
+      ]
+    }
+  ]
+}

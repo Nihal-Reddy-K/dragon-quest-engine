@@ -1,0 +1,10 @@
+{
+  "id": "hero",
+  "name": "Aric",
+  "maxHealth": 100,
+  "health": 100,
+  "attack": 16,
+  "defense": 8,
+  "spritePath": "assets/characters/micro_roguelike_packed.png",
+  "sourceRect": { "x": 32, "y": 0, "width": 8, "height": 8 }
+}

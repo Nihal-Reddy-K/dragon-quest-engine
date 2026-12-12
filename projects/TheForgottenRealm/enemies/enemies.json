@@ -1,0 +1,26 @@
+{
+  "enemies": [
+    {
+      "id": "slime",
+      "name": "Forest Slime",
+      "maxHealth": 40,
+      "health": 40,
+      "attack": 10,
+      "defense": 2,
+      "experienceReward": 100,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 64, "y": 8, "width": 8, "height": 8 }
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton Knight",
+      "maxHealth": 85,
+      "health": 85,
+      "attack": 16,
+      "defense": 5,
+      "experienceReward": 250,
+      "spritePath": "assets/characters/micro_roguelike_packed.png",
+      "sourceRect": { "x": 80, "y": 0, "width": 8, "height": 8 }
+    }
+  ]
+}
